@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SportsOnLine By TG@95</title>
+  <link rel="icon" href="https://graditi.synology.me/iptv/sportsonline.ico" type="image/x-icon">
+  <link rel="apple-touch-icon" href="https://graditi.synology.me/iptv/sportsonline.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10131a;
+      --panel: #1a202b;
+      --border: #2d3748;
+      --accent: #20b8ff;
+      --text: #eaf1fa;
+      --muted: #9aa9bb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    main {
+      order: 1;
+      width: 100%;
+      padding: 24px;
+    }
+    h1 {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin: 0 0 4px;
+      font-size: .78rem;
+      line-height: 1.2;
+      font-weight: 700;
+    }
+    .title-copy {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+    .version {
+      color: var(--muted);
+      font-size: .68rem;
+      font-weight: 500;
+    }
+    .title-icon {
+      flex: 0 0 auto;
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+    .current { color: var(--muted); margin: 0 0 18px; }
+    main > .current {
+      margin: 10px 0 0;
+      text-align: center;
+    }
+    .screen {
+      position: relative;
+      width: 100%;
+      height: min(calc(100vh - 250px), calc((100vw - 48px) * 0.5625));
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #000;
+    }
+    iframe { width: 100%; height: 100%; border: 0; }
+    .channel-navigation {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .channel-nav-button {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      background: var(--panel);
+      font: inherit;
+      font-size: .86rem;
+      cursor: pointer;
+      transition: border-color .2s ease, color .2s ease, background-color .2s ease;
+    }
+    .channel-nav-button:hover,
+    .channel-nav-button:focus {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: #152c3b;
+      outline: none;
+    }
+    aside {
+      order: 2;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 16px;
+      width: 100%;
+      padding: 16px 24px;
+      border-left: 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 0;
+      background: var(--panel);
+      min-height: auto;
+      min-width: 0;
+      overflow: visible;
+    }
+    .menu-content {
+      display: grid;
+      grid-template-columns: minmax(180px, .8fr) minmax(200px, 1fr) minmax(200px, 1fr);
+      align-items: center;
+      gap: 18px;
+      width: 100%;
+      min-width: 0;
+    }
+    #sourceMenu,
+    #channelMenu {
+      width: 100%;
+      min-width: 0;
+    }
+    .menu-toggle {
+      width: 42px;
+      flex: 0 0 42px;
+      min-height: 36px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      background: #161b24;
+      font: inherit;
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .menu-toggle:hover,
+    .menu-toggle:focus {
+      border-color: var(--accent);
+      color: var(--accent);
+      outline: none;
+    }
+    .app.menu-collapsed {
+      display: flex;
+    }
+    .app.menu-collapsed aside {
+      gap: 0;
+      min-height: 58px;
+      padding: 10px 24px;
+      align-items: center;
+    }
+    .app.menu-collapsed .menu-content {
+      display: none;
+    }
+    .channel-menu {
+      position: relative;
+      width: 100%;
+      display: grid;
+      gap: 10px;
+    }
+    .channel-menu label {
+      color: var(--muted);
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .channel-select {
+      width: 100%;
+      padding: 13px 42px 13px 14px;
+      color: var(--text);
+      font: inherit;
+      font-size: .84rem;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      text-align: left;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      background:
+        linear-gradient(45deg, transparent 50%, var(--accent) 50%) calc(100% - 21px) 50% / 7px 7px no-repeat,
+        linear-gradient(135deg, var(--accent) 50%, transparent 50%) calc(100% - 16px) 50% / 7px 7px no-repeat,
+        #161b24;
+      transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+    }
+    .channel-select:hover,
+    .channel-select:focus {
+      border-color: var(--accent);
+      background-color: #152c3b;
+      box-shadow: 0 0 0 3px rgb(32 184 255 / 14%);
+    }
+    .channel-options {
+      position: absolute;
+      z-index: 20;
+      top: 100%;
+      right: 0;
+      left: 0;
+      display: none;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 6px;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel);
+      box-shadow: 0 12px 28px rgb(0 0 0 / 35%);
+    }
+    .channel-menu.open .channel-options {
+      display: grid;
+      gap: 3px;
+    }
+    .channel-option {
+      width: 100%;
+      padding: 9px 10px;
+      border: 0;
+      border-radius: 7px;
+      color: var(--text);
+      background: transparent;
+      font: inherit;
+      font-size: .82rem;
+      text-align: left;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+    .channel-option:hover,
+    .channel-option:focus {
+      outline: none;
+      background: #152c3b;
+      color: var(--accent);
+    }
+    @media (max-width: 760px) {
+      .app {
+        display: flex;
+        flex-direction: column;
+      }
+      main {
+        order: 1;
+        padding: 14px;
+      }
+      .screen {
+        height: auto;
+        aspect-ratio: 16 / 9;
+      }
+      aside {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px;
+      }
+      .menu-content {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .menu-toggle {
+        width: 100%;
+        flex-basis: auto;
+      }
+    }
+    @media (orientation: landscape) and (max-width: 900px) {
+      main {
+        padding: 8px;
+      }
+      .screen {
+        height: calc(100vh - 16px);
+        aspect-ratio: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main>
+      <div class="screen">
+        <iframe id="player" title="Player canale" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="channel-navigation" aria-label="Navigazione canali">
+        <button id="previousChannel" class="channel-nav-button" type="button" aria-label="Canale precedente" title="Canale precedente">‹</button>
+        <button id="fullscreenChannel" class="channel-nav-button" type="button" title="Apri il canale selezionato in una nuova pagina">⛶ Schermo intero</button>
+        <button id="nextChannel" class="channel-nav-button" type="button" aria-label="Canale successivo" title="Canale successivo">›</button>
+      </div>
+    </main>
+    <aside>
+      <button id="menuToggle" class="menu-toggle" type="button" aria-label="Riduci menu" aria-expanded="true" title="Riduci menu">›</button>
+      <div class="menu-content">
+        <div>
+          <h1>
+            <img class="title-icon" src="https://graditi.synology.me/iptv/sportsonline.png" alt="SportsOnLine">
+            <span class="title-copy">
+              <span>SportsOnLine By TG@95 (https://sportonline.st)</span>
+              <span class="version">Versione: Dicembre 2026</span>
+            </span>
+          </h1>
+        </div>
+        <div id="sourceMenu"></div>
+        <div id="channelMenu"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const channels = [
+      
+      { group: "Index", code: "Indice", language: "Programmazione", url: "https://sportsonline.st" },
+      
+      { group: "HD", code: "HD-1", language: "English", path: "/hd/hd1.php" },
+      { group: "HD", code: "HD-2", language: "English", path: "/hd/hd2.php" },
+      { group: "HD", code: "HD-3", language: "German", path: "/hd/hd3.php" },
+      { group: "HD", code: "HD-4", language: "German & French", path: "/hd/hd4.php" },
+      { group: "HD", code: "HD-5", language: "German", path: "/hd/hd5.php" },
+      { group: "HD", code: "HD-6", language: "Spanish", path: "/hd/hd6.php" },
+      { group: "HD", code: "HD-7", language: "Italian", path: "/hd/hd7.php" },
+      { group: "HD", code: "HD-8", language: "Spanish", path: "/hd/hd8.php" },
+      { group: "HD", code: "HD-9", language: "Spanish", path: "/hd/hd9.php" },
+      { group: "HD", code: "HD-10", language: "Turkish & Spanish", path: "/hd/hd10.php" },
+      { group: "HD", code: "HD-11", language: "Spanish", path: "/hd/hd11.php" },
+
+      { group: "Brazil", code: "BR-1", language: "Brazilian", path: "/bra/br1.php" },
+      { group: "Brazil", code: "BR-2", language: "Brazilian", path: "/bra/br2.php" },
+      { group: "Brazil", code: "BR-3", language: "Brazilian", path: "/bra/br3.php" },
+      { group: "Brazil", code: "BR-6", language: "Brazilian", path: "/bra/br4.php" },
+
+      { group: "SportTV", code: "STV-1", language: "Portuguese", path: "/pt/sporttv1.php" },
+      { group: "SportTV", code: "STV-2", language: "Portuguese", path: "/pt/sporttv2.php" },
+      { group: "SportTV", code: "STV-3", language: "Portuguese", path: "/pt/sporttv3.php" },
+      { group: "SportTV", code: "STV-4", language: "Portuguese", path: "/pt/sporttv4.php" },
+      { group: "SportTV", code: "STV-5", language: "Portuguese", path: "/pt/sporttv5.php" },
+
+      { group: "ElevenSP", code: "Elev-1", language: "Spanish", path: "/pt/eleven1.php" },
+      { group: "ElevenSP", code: "Elev-2", language: "Spanish", path: "/pt/eleven2.php" },
+      { group: "ElevenSP", code: "Elev-3", language: "Spanish", path: "/pt/eleven3.php" }
+    ];
+
+    const app = document.querySelector(".app");
+    const sourceMenu = document.querySelector("#sourceMenu");
+    const menu = document.querySelector("#channelMenu");
+    const menuToggle = document.querySelector("#menuToggle");
+    const player = document.querySelector("#player");
+    const previousChannel = document.querySelector("#previousChannel");
+    const fullscreenChannel = document.querySelector("#fullscreenChannel");
+    const nextChannel = document.querySelector("#nextChannel");
+    const channelBases = [
+      { label: "https://sportsoonline.click/channels/", url: "https://sportsoonline.click/channels/" },
+      { label: "https://sporrtsonline.top/channels/", url: "https://sporrtsonline.top/channels/" },
+      { label: "https://www.sportonline.cc/", url: "https://www.sportonline.cc/" }
+    ];
+    let selectedChannelBase = channelBases[0].url;
+    let activeChannel = channels[0];
+    let activeChannelIndex = 0;
+    let channelSelectButton = null;
+
+    function setMenuCollapsed(collapsed) {
+      app.classList.toggle("menu-collapsed", collapsed);
+      menuToggle.textContent = collapsed ? "‹" : "›";
+      menuToggle.setAttribute("aria-expanded", String(!collapsed));
+      menuToggle.setAttribute("aria-label", collapsed ? "Ingrandisci menu" : "Riduci menu");
+      menuToggle.title = collapsed ? "Ingrandisci menu" : "Riduci menu";
+    }
+
+    function loadChannel(channel) {
+      activeChannel = channel;
+      activeChannelIndex = channels.indexOf(channel);
+      if (channel.group === "Index") {
+        player.src = channel.url;
+      } else {
+        player.src = `${selectedChannelBase.replace(/\/+$/, "")}${channel.path}`;
+      }
+      if (channelSelectButton) channelSelectButton.textContent = `${channel.code} — ${channel.language}`;
+    }
+
+    function renderSourceMenu() {
+      const wrapper = document.createElement("div");
+      wrapper.className = "channel-menu";
+
+      const label = document.createElement("label");
+      label.textContent = "Sorgente canali";
+
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "channel-select";
+      toggle.textContent = channelBases[0].label;
+      toggle.setAttribute("aria-expanded", "false");
+
+      const options = document.createElement("div");
+      options.className = "channel-options";
+      options.setAttribute("role", "listbox");
+
+      channelBases.forEach(source => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.className = "channel-option";
+        option.textContent = source.label;
+        option.setAttribute("role", "option");
+
+        option.addEventListener("click", () => {
+          selectedChannelBase = source.url;
+          toggle.textContent = source.label;
+          toggle.setAttribute("aria-expanded", "false");
+          wrapper.classList.remove("open");
+          if (activeChannel.group !== "Index") loadChannel(activeChannel);
+        });
+
+        options.appendChild(option);
+      });
+
+      toggle.addEventListener("click", () => {
+        const isOpen = wrapper.classList.toggle("open");
+        toggle.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      document.addEventListener("click", event => {
+        if (!wrapper.contains(event.target)) {
+          wrapper.classList.remove("open");
+          toggle.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      wrapper.append(label, toggle, options);
+      sourceMenu.appendChild(wrapper);
+    }
+
+    function renderMenu() {
+      const wrapper = document.createElement("div");
+      wrapper.className = "channel-menu";
+
+      const label = document.createElement("label");
+      label.textContent = "Canale";
+
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "channel-select";
+      toggle.textContent = `${channels[0].code} — ${channels[0].language}`;
+      toggle.setAttribute("aria-expanded", "false");
+      channelSelectButton = toggle;
+
+      const options = document.createElement("div");
+      options.className = "channel-options";
+      options.setAttribute("role", "listbox");
+
+      channels.forEach((channel, channelIndex) => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.className = "channel-option";
+        option.textContent = `${channel.code} — ${channel.language}`;
+        option.setAttribute("role", "option");
+
+        option.addEventListener("click", () => {
+          toggle.textContent = option.textContent;
+          toggle.setAttribute("aria-expanded", "false");
+          wrapper.classList.remove("open");
+          loadChannel(channel);
+          setMenuCollapsed(true);
+        });
+
+        options.appendChild(option);
+      });
+
+      toggle.addEventListener("click", () => {
+        const isOpen = wrapper.classList.toggle("open");
+        toggle.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      document.addEventListener("click", event => {
+        if (!wrapper.contains(event.target)) {
+          wrapper.classList.remove("open");
+          toggle.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      wrapper.append(label, toggle, options);
+      menu.appendChild(wrapper);
+    }
+
+    menuToggle.addEventListener("click", () => {
+      setMenuCollapsed(!app.classList.contains("menu-collapsed"));
+    });
+
+    previousChannel.addEventListener("click", () => {
+      const previousIndex = (activeChannelIndex - 1 + channels.length) % channels.length;
+      loadChannel(channels[previousIndex]);
+    });
+
+    nextChannel.addEventListener("click", () => {
+      const nextIndex = (activeChannelIndex + 1) % channels.length;
+      loadChannel(channels[nextIndex]);
+    });
+
+    fullscreenChannel.addEventListener("click", () => {
+      const popup = window.open("about:blank", "_blank");
+      if (!popup) {
+        alert("Il browser ha bloccato la nuova pagina. Consenti i popup per questo sito.");
+        return;
+      }
+
+      const channelName = `${activeChannel.code} — ${activeChannel.language}`;
+      popup.document.open();
+      popup.document.write(`<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${channelName} — Schermo intero</title>
+  <style>
+    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#000; }
+    iframe { display:block; width:100%; height:100%; border:0; background:#000; }
+  </style>
+</head>
+<body><iframe id="fullscreenPlayer" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></body>
+</html>`);
+      popup.document.close();
+      popup.document.querySelector("#fullscreenPlayer").src = player.src;
+      popup.focus();
+    });
+
+    renderSourceMenu();
+    renderMenu();
+    loadChannel(channels[0]);
+  </script>
+</body>
+</html>
